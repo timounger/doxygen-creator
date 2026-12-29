@@ -1,5 +1,12 @@
 # Changelog 📋️
 
+## v1.0.1
+
+### Bug fixes
+
+- `DoxyPyChecker`: Positional-only und Keyword-only Parameter (vor `/` bzw. nach `*`) werden geprüft und nicht mehr fälschlich als unbenutzt gemeldet
+- `DoxyPyChecker`: `@return` ist bei abstrakten Methoden und Funktionen, die nur eine Exception auslösen, erlaubt, aber keine Pflicht
+
 ## v1.0.0
 
 Erste Version als eigenständiges Python-Package, ausgelagert aus `BonPrinter/Documentation/DoxygenCreator`.

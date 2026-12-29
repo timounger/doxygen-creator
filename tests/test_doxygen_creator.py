@@ -131,3 +131,75 @@ def bad(value, other):
     assert "bad" in findings[0]
     assert "other is not documented" in findings[0]
     assert "Return type is not documented" in findings[0]
+
+
+def test_doxy_py_checker_keyword_only(tmp_path: Path) -> None:
+    """!
+    @brief Positional-only and keyword-only parameters are checked like all other parameters.
+    @param tmp_path : temporary folder
+    """
+    code = '''
+def good(first, /, second, *, third, fourth=None):
+    """!
+    @brief Good.
+    @param first : first
+    @param second : second
+    @param third : third
+    @param fourth : fourth
+    """
+
+
+def bad(first, /, *, second):
+    """!
+    @brief Bad.
+    @param third : third
+    """
+'''
+    (tmp_path / "module.py").write_text(code, encoding="utf-8")
+    findings = DoxyPyChecker(str(tmp_path), print_checked_files=False).run_check()
+    assert len(findings) == 1
+    assert "bad" in findings[0]
+    assert "first is not documented" in findings[0]
+    assert "second is not documented" in findings[0]
+    assert "third is documented but not used" in findings[0]
+
+
+def test_doxy_py_checker_template(tmp_path: Path) -> None:
+    """!
+    @brief The return documentation is optional for templates, but not for other functions without return value.
+    @param tmp_path : temporary folder
+    """
+    code = '''
+class Base:
+    @abstractmethod
+    def abstract(self):
+        """!
+        @brief Abstract.
+        @return value
+        """
+
+    @abc.abstractmethod
+    def abstract_undocumented(self):
+        """!
+        @brief Abstract without return documentation.
+        """
+
+    def template(self):
+        """!
+        @brief Template.
+        @return value
+        """
+        raise NotImplementedError
+
+    def bad(self):
+        """!
+        @brief Bad.
+        @return value
+        """
+        print("no return")
+'''
+    (tmp_path / "module.py").write_text(code, encoding="utf-8")
+    findings = DoxyPyChecker(str(tmp_path), print_checked_files=False).run_check()
+    assert len(findings) == 1
+    assert "bad" in findings[0]
+    assert "Return type is documented but not used" in findings[0]

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doxygen-creator"
-version = "1.0.0"
+version = "1.0.1"
 description = "Create Doxygen documentation with uniform settings and Doxygen Awesome styling."
 readme = "README.md"
 license = "MIT"

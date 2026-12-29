@@ -18,20 +18,20 @@ Der Bericht wird geöffnet und vorhandene Warnungen werden angezeigt.
 Voraussetzung: Python >= 3.10.
 
 ```bash
-pip install "doxygen-creator @ git+https://github.com/timounger/DoxygenCreator.git@v1.0.0"
+pip install "doxygen-creator @ git+https://github.com/timounger/DoxygenCreator.git@v1.0.1"
 ```
 
 Mit Poetry (z. B. in einer `docs`-Gruppe):
 
 ```toml
 [tool.poetry.group.docs.dependencies]
-doxygen-creator = { git = "https://github.com/timounger/DoxygenCreator.git", tag = "v1.0.0" }
+doxygen-creator = { git = "https://github.com/timounger/DoxygenCreator.git", tag = "v1.0.1" }
 ```
 
 oder in einer `requirements.txt`:
 
 ```text
-doxygen-creator @ git+https://github.com/timounger/DoxygenCreator.git@v1.0.0
+doxygen-creator @ git+https://github.com/timounger/DoxygenCreator.git@v1.0.1
 ```
 
 ## Verwendung

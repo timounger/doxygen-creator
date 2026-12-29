@@ -18,6 +18,7 @@ IGNORE_PARAMS = ["self", "cls"]
 PARAM_DOC_PREFIX = "@param"
 RETURN_DOC_PREFIX = "@return"
 INIT_FUNCTION = "__init__"
+ABSTRACT_DECORATOR = "abstractmethod"
 
 
 class DoxyPyChecker:
@@ -98,6 +99,19 @@ class DoxyPyChecker:
                     findings.append(f"No parameter name found. Line content '{line}'")
         return documented_params
 
+    def is_template(self, func_def: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+        """!
+        @brief Check if a function is only a template that is implemented by the derived classes.
+        @param func_def : function definition
+        @return True for abstract methods and functions that only raise an exception
+        """
+        for decorator in func_def.decorator_list:
+            name = decorator.attr if isinstance(decorator, ast.Attribute) else getattr(decorator, "id", None)
+            if name == ABSTRACT_DECORATOR:
+                return True
+        body = func_def.body[1:] if ast.get_docstring(func_def) is not None else func_def.body
+        return len(body) == 1 and isinstance(body[0], ast.Raise)
+
     def check_return(self, func_def: ast.FunctionDef | ast.AsyncFunctionDef, docstring: str) -> list[str]:
         """!
         @brief Check for documented return value.
@@ -116,6 +130,8 @@ class DoxyPyChecker:
                 module = node.func.value
                 if isinstance(module, ast.Name) and (module.id == "sys"):
                     func_has_return = None  # documentation of "sys.exit" is optional
+        if not func_has_return and self.is_template(func_def):
+            func_has_return = None  # the documentation describes the return value of the derived classes
         if func_has_return is not None:
             if doc_has_return != func_has_return:
                 if func_has_return:
@@ -140,9 +156,10 @@ class DoxyPyChecker:
         if docstring:
             # Get documented parameters and check for duplicate documentation
             documented_params = self.get_doc_params(docstring, findings)
+            named_args = func_def.args.posonlyargs + func_def.args.args + func_def.args.kwonlyargs
 
             # Check that all functional parameters are documented
-            for arg in func_def.args.args:
+            for arg in named_args:
                 if arg.arg not in IGNORE_PARAMS:
                     if arg.arg not in documented_params:
                         findings.append(f"{arg.arg} is not documented")
@@ -150,12 +167,12 @@ class DoxyPyChecker:
                         findings.append(f"{arg.arg} has no typing")
 
             # Check that the documented parameters are present
+            all_args = [arg.arg for arg in named_args]
+            if func_def.args.vararg:
+                all_args.append(func_def.args.vararg.arg)
+            if func_def.args.kwarg:
+                all_args.append(func_def.args.kwarg.arg)
             for documented_param in documented_params:
-                all_args = [arg.arg for arg in func_def.args.args]
-                if func_def.args.vararg:
-                    all_args.append(func_def.args.vararg.arg)
-                if func_def.args.kwarg:
-                    all_args.append(func_def.args.kwarg.arg)
                 if documented_param not in all_args:
                     findings.append(f"{documented_param} is documented but not used")
 
